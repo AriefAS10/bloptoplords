@@ -1,923 +1,800 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10141d">
+    <title>BLOP | Top Lords Alliance Portal</title>
+    <meta name="description" content="BLOP alliance information, announcements, laws, events, guides and tools for Top Lords.">
 
-    <title>Alliance Duel Calculator</title>
-
-    <!-- Bootstrap 5.3 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         :root {
-            --bg: #10141d;
-            --surface: #191f2b;
-            --surface-light: #222b3a;
-            --border: #303b4d;
+            --bg: #0d1119;
+            --surface: #151c28;
+            --surface-2: #1c2635;
+            --surface-3: #222e40;
+            --border: #2c394d;
             --text: #e8edf5;
-            --muted: #98a6ba;
-            --accent: #5c9dff;
-            --success: #35c98b;
+            --muted: #96a5ba;
+            --accent: #6c9fff;
+            --accent-soft: rgba(108,159,255,.13);
+            --success: #42c995;
+            --warning: #e9b75d;
+            --danger: #e47777;
+            --sidebar-width: 258px;
         }
 
+        * { box-sizing: border-box; }
         body {
+            margin: 0;
+            min-height: 100vh;
             background: var(--bg);
             color: var(--text);
-            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
         }
+        a { color: inherit; text-decoration: none; }
+        button, input { font: inherit; }
 
-        .main-container {
-            max-width: 1200px;
+        .app-shell { min-height: 100vh; }
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1040;
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px 16px;
+            background: #111823;
+            border-right: 1px solid var(--border);
+            transition: transform .25s ease;
         }
-
-        .app-header {
-            padding: 28px 0 20px;
-        }
-
-        .app-title {
-            font-weight: 700;
-            letter-spacing: .3px;
-        }
-
-        .text-muted-custom {
-            color: var(--muted) !important;
-        }
-
-        .panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-        }
-
-        .nav-tabs {
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 3px 10px 24px;
             border-bottom: 1px solid var(--border);
-            gap: 8px;
+            margin-bottom: 20px;
         }
-
-        .nav-tabs .nav-link {
-            color: var(--muted);
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(145deg, #334d75, #17283f);
+            border: 1px solid #526b91;
+        }
+        .brand-name { font-size: 1rem; font-weight: 800; letter-spacing: .08em; }
+        .brand-subtitle { color: var(--muted); font-size: .72rem; margin-top: 2px; }
+        .nav-caption {
+            padding: 0 11px;
+            margin: 14px 0 8px;
+            color: #73839a;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .side-nav { display: flex; flex-direction: column; gap: 4px; }
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 12px;
             border: 1px solid transparent;
-            border-radius: 9px 9px 0 0;
-            font-weight: 600;
-            padding: 12px 22px;
+            border-radius: 9px;
+            background: transparent;
+            color: #aebbd0;
+            text-align: left;
+            font-size: .9rem;
+            transition: .18s ease;
         }
-
-        .nav-tabs .nav-link.active {
-            color: white;
-            background: var(--surface);
-            border-color: var(--border) var(--border) var(--surface);
+        .side-link i { width: 19px; font-size: 1rem; text-align: center; }
+        .side-link:hover { background: rgba(255,255,255,.045); color: #fff; }
+        .side-link.active {
+            color: #fff;
+            background: var(--accent-soft);
+            border-color: rgba(108,159,255,.2);
         }
+        .side-link.active i { color: var(--accent); }
+        .sidebar-bottom { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--border); }
+        .alliance-chip { display: flex; align-items: center; gap: 10px; }
+        .alliance-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px rgba(66,201,149,.5); }
+        .alliance-chip small { color: var(--muted); display: block; font-size: .72rem; }
 
-        .form-control {
-            background: var(--surface-light);
+        .main-area { min-height: 100vh; margin-left: var(--sidebar-width); }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 30px;
+            background: rgba(13,17,25,.88);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+        }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .page-kicker { color: var(--muted); font-size: .76rem; }
+        .page-heading { font-size: 1.02rem; font-weight: 700; margin: 1px 0 0; }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .topbar-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
             border: 1px solid var(--border);
-            color: white;
-            min-height: 42px;
+            border-radius: 8px;
+            color: #c5d0df;
+            font-size: .78rem;
+            white-space: nowrap;
         }
-
-        .form-control:focus {
-            background: var(--surface-light);
-            color: white;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 .2rem rgba(92,157,255,.15);
+        .menu-toggle {
+            display: none;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            background: var(--surface);
         }
+        .content-wrap { max-width: 1500px; margin: 0 auto; padding: 30px; }
+        .page-view { display: none; animation: fadeIn .18s ease; }
+        .page-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-        .form-control::placeholder {
-            color: #75849a;
+        .eyebrow { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+        .page-title { margin: 5px 0 8px; font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.035em; }
+        .page-description { max-width: 720px; color: var(--muted); margin: 0; line-height: 1.65; }
+        .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 14px; }
+        .section-heading h2 { margin: 0; font-size: 1rem; font-weight: 750; }
+        .section-heading span { color: var(--muted); font-size: .78rem; }
+        .panel {
+            height: 100%;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
         }
-
-        .form-control::-webkit-inner-spin-button,
-        .form-control::-webkit-outer-spin-button {
-            opacity: 1;
+        .panel-title { margin: 0 0 6px; font-size: .98rem; font-weight: 750; }
+        .result-panel { height: auto; }
+        .muted { color: var(--muted) !important; }
+        .small-muted { color: var(--muted); font-size: .8rem; }
+        .hero-panel {
+            position: relative;
+            overflow: hidden;
+            min-height: 230px;
+            padding: clamp(22px, 4vw, 36px);
+            background:
+                radial-gradient(circle at 85% 18%, rgba(92,133,198,.22), transparent 31%),
+                linear-gradient(115deg, #1b2a40, #151d2b 65%, #182334);
+            border: 1px solid #354964;
+            border-radius: 16px;
         }
-
-        .activity-card {
+        .hero-panel:after {
+            content: "B";
+            position: absolute;
+            right: 5%;
+            bottom: -75px;
+            color: rgba(255,255,255,.035);
+            font-size: 21rem;
+            line-height: 1;
+            font-weight: 900;
+            pointer-events: none;
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 690px; }
+        .hero-title { margin: 12px 0 10px; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 850; letter-spacing: -.045em; }
+        .hero-copy { max-width: 600px; color: #b8c6d9; line-height: 1.7; }
+        .btn-accent { color: #08111f; background: #8bb2ff; border: 1px solid #8bb2ff; font-weight: 700; }
+        .btn-accent:hover { color: #08111f; background: #a4c3ff; border-color: #a4c3ff; }
+        .btn-soft { color: #dce7f8; background: var(--surface-3); border: 1px solid var(--border); }
+        .btn-soft:hover { color: #fff; background: #2a3a50; }
+        .stat-card { padding: 17px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+        .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .stat-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: var(--accent); background: var(--accent-soft); }
+        .stat-label { color: var(--muted); font-size: .78rem; }
+        .stat-value { margin-top: 9px; font-size: 1.45rem; font-weight: 800; }
+        .stat-note { color: var(--muted); font-size: .72rem; margin-top: 2px; }
+        .tool-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            min-height: 145px;
+            padding: 19px;
+            color: var(--text);
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 16px;
-            height: 100%;
-            transition: border-color .2s;
+            transition: border-color .18s, transform .18s, background .18s;
         }
-
-        .activity-card:focus-within {
-            border-color: var(--accent);
+        button.tool-card { cursor: pointer; }
+        button.tool-card:hover {
+            color: #fff;
+            background: #192435;
+            border-color: #526b91;
+            transform: translateY(-2px);
         }
-
-        .activity-name {
-            font-weight: 600;
-            margin-bottom: 5px;
+        .tool-card-disabled { opacity: .72; }
+        .tool-icon {
+            flex: 0 0 46px;
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(108,159,255,.16);
+            border-radius: 12px;
+            font-size: 1.25rem;
         }
-
-        .activity-score {
-            font-size: .82rem;
-            color: var(--muted);
-            margin-bottom: 12px;
+        .tool-card-content { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .tool-card-content strong { font-size: .95rem; }
+        .tool-card-content small { color: var(--muted); font-size: .78rem; line-height: 1.55; }
+        .tool-open { margin-top: 5px; color: #9dbdff; font-size: .77rem; font-weight: 700; }
+        .content-card {
+            padding: 17px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            transition: border-color .18s, transform .18s;
         }
+        .content-card:hover { border-color: #455b79; transform: translateY(-1px); }
+        .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: .73rem; }
+        .item-title { margin: 10px 0 7px; font-size: .96rem; font-weight: 750; line-height: 1.4; }
+        .item-copy { margin: 0; color: #a9b7ca; font-size: .83rem; line-height: 1.6; }
+        .pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; background: var(--surface-3); color: #c4d2e5; font-size: .68rem; font-weight: 700; }
+        .pill-blue { background: rgba(108,159,255,.14); color: #9dbdff; }
+        .pill-green { background: rgba(66,201,149,.13); color: #76ddb5; }
+        .pill-yellow { background: rgba(233,183,93,.13); color: #edc77f; }
+        .list-row { display: flex; align-items: flex-start; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+        .list-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .list-icon { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: var(--accent); background: var(--accent-soft); }
+        .list-row h3 { margin: 0 0 4px; font-size: .87rem; font-weight: 700; }
+        .list-row p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+        .empty-note { padding: 28px 16px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; color: var(--muted); font-size: .84rem; }
+        .page-footer { padding: 28px 0 8px; color: #718198; font-size: .74rem; text-align: center; }
 
-        .result-number {
-            font-size: clamp(1.7rem, 4vw, 2.4rem);
-            font-weight: 700;
-            overflow-wrap: anywhere;
+        /* Calculator */
+        .calculator-tabs { display: flex; gap: 7px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+        .calculator-tabs button { padding: 9px 13px; color: var(--muted); border: 1px solid transparent; border-radius: 8px 8px 0 0; background: transparent; font-size: .82rem; font-weight: 700; }
+        .calculator-tabs button.active { color: #fff; background: var(--surface-2); border-color: var(--border) var(--border) var(--surface-2); }
+        .form-control, .form-select { min-height: 41px; color: var(--text); background: var(--surface-2); border-color: var(--border); }
+        .form-control:focus, .form-select:focus { color: #fff; background: var(--surface-2); border-color: var(--accent); box-shadow: 0 0 0 .2rem rgba(108,159,255,.13); }
+        .form-control::placeholder { color: #718198; }
+        .activity-card { height: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #18212e; }
+        .activity-name { margin-bottom: 4px; font-size: .86rem; font-weight: 700; }
+        .activity-score { margin-bottom: 11px; color: var(--muted); font-size: .73rem; }
+        .result-number { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 850; overflow-wrap: anywhere; }
+        .progress { height: 10px; background: var(--surface-3); }
+        .progress-bar { background: var(--success); }
+        .summary-item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .82rem; }
+        .summary-item:last-child { border-bottom: 0; }
+        .summary-item span:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+
+        .mobile-backdrop { display: none; }
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 18px 0 45px rgba(0,0,0,.28); }
+            body.sidebar-open .sidebar { transform: translateX(0); }
+            .mobile-backdrop { position: fixed; inset: 0; z-index: 1030; background: rgba(0,0,0,.55); }
+            body.sidebar-open .mobile-backdrop { display: block; }
+            .main-area { margin-left: 0; }
+            .menu-toggle { display: inline-grid; place-items: center; }
         }
-
-        .result-label {
-            color: var(--muted);
-            font-size: .9rem;
-        }
-
-        .progress {
-            height: 12px;
-            background: var(--surface-light);
-            border-radius: 20px;
-        }
-
-        .progress-bar {
-            background: var(--success);
-            transition: width .3s ease;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: .9rem;
-        }
-
-        .summary-item:last-child {
-            border-bottom: 0;
-        }
-
-        .summary-item span:last-child {
-            font-weight: 600;
-            text-align: right;
-            overflow-wrap: anywhere;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .btn-outline-secondary {
-            border-color: var(--border);
-            color: var(--text);
-        }
-
-        .btn-outline-secondary:hover {
-            background: var(--surface-light);
-            border-color: var(--border);
-            color: white;
-        }
-
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
-
-        .footer-note {
-            color: var(--muted);
-            font-size: .8rem;
-            text-align: center;
-            padding: 24px 0;
-        }
-
         @media (max-width: 575.98px) {
-            .app-header {
-                padding-top: 20px;
-            }
-
-            .panel {
-                padding: 15px;
-            }
-
-            .nav-tabs .nav-link {
-                padding: 10px 14px;
-                font-size: .9rem;
-            }
-
-            .activity-card {
-                padding: 13px;
-            }
+            .topbar { height: 62px; padding: 0 15px; }
+            .content-wrap { padding: 21px 15px; }
+            .topbar-tag { padding: 6px 8px; font-size: .7rem; }
+            .hero-panel { min-height: 245px; }
+            .hero-panel:after { right: -8%; font-size: 15rem; }
+            .panel { padding: 16px; }
+            .section-heading { margin-top: 22px; }
         }
     </style>
 </head>
-
 <body>
-
-<div class="container-fluid main-container px-3 px-lg-4">
-
-    <!-- HEADER -->
-    <header class="app-header">
-        <div class="d-flex flex-column flex-sm-row
-                    justify-content-between align-items-sm-center gap-2">
-
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-page="home" aria-label="BLOP home">
+            <div class="brand-mark">B</div>
             <div>
-                <h2 class="app-title mb-1">
-                    Alliance Duel Calculator
-                </h2>
-                <p class="text-muted-custom mb-0">
-                    Calculate your daily Alliance Duel points.
-                </p>
+                <div class="brand-name">BLOP</div>
+                <div class="brand-subtitle">BLACK OPERATION · TOP LORDS</div>
             </div>
+        </a>
 
-            <div class="text-sm-end">
-                <span class="badge text-bg-primary px-3 py-2">
-                    BLOP Alliance
-                </span>
+        <div class="nav-caption">Workspace</div>
+        <nav class="side-nav" aria-label="Main navigation">
+            <button class="side-link active" data-page="home"><i class="bi bi-grid-1x2-fill"></i> Home</button>
+            <button class="side-link" data-page="alliance"><i class="bi bi-shield-fill"></i> Alliance</button>
+            <button class="side-link" data-page="announcements"><i class="bi bi-megaphone-fill"></i> Announcements</button>
+            <button class="side-link" data-page="laws"><i class="bi bi-journal-text"></i> Laws &amp; Rules</button>
+            <button class="side-link" data-page="events"><i class="bi bi-calendar-event-fill"></i> Events</button>
+            <button class="side-link" data-page="guides"><i class="bi bi-compass-fill"></i> Guides</button>
+        </nav>
+
+        <div class="nav-caption">Resources</div>
+        <nav class="side-nav" aria-label="Tools navigation">
+            <button class="side-link" data-page="tools"><i class="bi bi-tools"></i> Tools &amp; Calculators</button>
+            <button class="side-link" data-page="about"><i class="bi bi-info-circle-fill"></i> About This Portal</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="alliance-chip">
+                <span class="alliance-dot"></span>
+                <div>
+                    <strong class="d-block" style="font-size:.82rem;">BLOP Alliance Portal</strong>
+                    <small>Community information hub</small>
+                </div>
             </div>
-
         </div>
-    </header>
+    </aside>
 
-    <!-- DAY NAVIGATION -->
-    <ul class="nav nav-tabs mb-4" id="dayTabs">
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
 
-        <li class="nav-item">
-            <button class="nav-link active"
-                    data-day="1"
-                    type="button">
-                Day 1 - Intel Training
-            </button>
-        </li>
-
-        <li class="nav-item">
-            <button class="nav-link"
-                    data-day="2"
-                    type="button">
-                Day 2 - Castle Expansion
-            </button>
-        </li>
-
-    </ul>
-
-    <div class="row g-4">
-
-        <!-- LEFT COLUMN -->
-        <div class="col-12 col-lg-8">
-
-            <div class="panel mb-4">
-
-                <div class="d-flex justify-content-between
-                            align-items-center mb-3">
-
-                    <div>
-                        <h5 class="section-title mb-1"
-                            id="dayTitle">
-                            Day 1 - Intel Training
-                        </h5>
-
-                        <small class="text-muted-custom"
-                               id="dayDescription">
-                            Enter your activities to calculate points.
-                        </small>
-                    </div>
-
-                    <button class="btn btn-sm btn-outline-secondary"
-                            onclick="resetCalculator()">
-                        Reset
-                    </button>
-
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Open navigation"><i class="bi bi-list fs-5"></i></button>
+                <div>
+                    <div class="page-kicker">BLOP ALLIANCE PORTAL</div>
+                    <div class="page-heading" id="topbarTitle">Home</div>
                 </div>
-
-                <!-- ACTIVITY INPUTS -->
-                <div class="row g-3" id="activityContainer">
-                </div>
-
             </div>
-
-        </div>
-
-        <!-- RIGHT COLUMN -->
-        <div class="col-12 col-lg-4">
-
-            <!-- TARGET -->
-            <div class="panel mb-4">
-
-                <h5 class="section-title">
-                    Daily Target
-                </h5>
-
-                <label class="form-label text-muted-custom">
-                    Target Points
-                </label>
-
-                <input type="number"
-                       id="targetPoints"
-                       class="form-control"
-                       value="2300000"
-                       min="1"
-                       oninput="calculate()">
-
+            <div class="topbar-right">
+                <span class="topbar-tag"><i class="bi bi-shield-check"></i> <span>Black Operation</span></span>
             </div>
+        </header>
 
-            <!-- RESULT -->
-            <div class="panel mb-4">
-
-                <h5 class="section-title">
-                    Calculation Result
-                </h5>
-
-                <div class="mb-3">
-                    <div class="result-label">
-                        Total Points
-                    </div>
-
-                    <div class="result-number"
-                         id="totalPoints">
-                        0
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between
-                                mb-2 gap-2">
-
-                        <span class="result-label">
-                            Target Progress
-                        </span>
-
-                        <strong id="progressText">
-                            0%
-                        </strong>
-
-                    </div>
-
-                    <div class="progress">
-                        <div class="progress-bar"
-                             id="progressBar"
-                             role="progressbar"
-                             style="width: 0%">
+        <div class="content-wrap">
+            <!-- HOME -->
+            <section class="page-view active" id="page-home">
+                <div class="hero-panel">
+                    <div class="hero-content">
+                        <div class="eyebrow">Welcome to the alliance hub</div>
+                        <h1 class="hero-title">One Alliance.<br>One Operation.</h1>
+                        <p class="hero-copy">The central information hub for BLOP members. Find official announcements, alliance laws, event schedules, battle guides, and useful tools for Top Lords.</p>
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button class="btn btn-accent btn-sm px-3 py-2" data-go="announcements"><i class="bi bi-megaphone me-2"></i>Latest announcements</button>
+                            <button class="btn btn-soft btn-sm px-3 py-2" data-go="laws"><i class="bi bi-journal-text me-2"></i>Read alliance laws</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="summary-item">
-                    <span class="text-muted-custom">
-                        Target
-                    </span>
-
-                    <span id="targetDisplay">
-                        2,300,000
-                    </span>
+                <div class="row g-3 mt-1">
+                    <div class="col-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Portal sections</span><span class="stat-icon"><i class="bi bi-grid"></i></span></div>
+                            <div class="stat-value">8</div><div class="stat-note">Information and resources</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Announcements</span><span class="stat-icon"><i class="bi bi-megaphone"></i></span></div>
+                            <div class="stat-value">01</div><div class="stat-note">Sample content</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Alliance rules</span><span class="stat-icon"><i class="bi bi-shield-check"></i></span></div>
+                            <div class="stat-value">04</div><div class="stat-note">Core rule categories</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Tools</span><span class="stat-icon"><i class="bi bi-tools"></i></span></div>
+                            <div class="stat-value">01</div><div class="stat-note">Alliance Duel calculator</div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="summary-item">
-                    <span class="text-muted-custom">
-                        Remaining
-                    </span>
+                <div class="row g-4 mt-1">
+                    <div class="col-12 col-xl-7">
+                        <div class="section-heading"><h2>Latest announcements</h2><button class="btn btn-sm btn-soft" data-go="announcements">View all <i class="bi bi-arrow-right ms-1"></i></button></div>
+                        <article class="content-card">
+                            <div class="item-meta"><span class="pill pill-yellow">Sample notice</span><span><i class="bi bi-clock me-1"></i>Replace with publication date</span></div>
+                            <h3 class="item-title">Alliance announcement title</h3>
+                            <p class="item-copy">Use this area for official alliance mail, battle instructions, member reminders, policy updates, or important coordination notes.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-xl-5">
+                        <div class="section-heading"><h2>Quick access</h2><span>Useful sections</span></div>
+                        <div class="panel">
+                            <div class="list-row"><span class="list-icon"><i class="bi bi-calendar-event"></i></span><div><h3>Event schedule</h3><p>Review event information, preparation notes, and participation instructions.</p><button class="btn btn-link btn-sm p-0 mt-1 text-info" data-go="events">Open events <i class="bi bi-arrow-right"></i></button></div></div>
+                            <div class="list-row"><span class="list-icon"><i class="bi bi-calculator"></i></span><div><h3>Alliance Duel calculator</h3><p>Estimate daily points using the current base-scoring assumptions.</p><button class="btn btn-link btn-sm p-0 mt-1 text-info" data-go="tools">Open tools <i class="bi bi-arrow-right"></i></button></div></div>
+                            <div class="list-row"><span class="list-icon"><i class="bi bi-book"></i></span><div><h3>Game guides</h3><p>Keep alliance strategy notes and useful Top Lords references in one place.</p><button class="btn btn-link btn-sm p-0 mt-1 text-info" data-go="guides">Browse guides <i class="bi bi-arrow-right"></i></button></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                    <span id="remainingPoints">
-                        2,300,000
-                    </span>
+            <!-- ALLIANCE -->
+            <section class="page-view" id="page-alliance">
+                <div class="eyebrow">BLOP · Black Operation</div>
+                <h1 class="page-title">Alliance</h1>
+                <p class="page-description">Alliance identity, leadership structure, member information, and internal coordination.</p>
+                <div class="row g-3 mt-3">
+                    <div class="col-12 col-lg-7"><div class="panel"><h2 class="panel-title">About BLOP</h2><p class="muted small mb-0 mt-2">Use this section to introduce the alliance, its goals, values, server presence, and expectations for members. Replace this sample text with the official BLOP profile.</p></div></div>
+                    <div class="col-12 col-lg-5"><div class="panel"><h2 class="panel-title">Alliance principles</h2><div class="list-row"><span class="list-icon"><i class="bi bi-people"></i></span><div><h3>Cooperation</h3><p>Coordinate and support fellow members.</p></div></div><div class="list-row"><span class="list-icon"><i class="bi bi-shield"></i></span><div><h3>Discipline</h3><p>Follow agreed rules and leadership instructions.</p></div></div><div class="list-row"><span class="list-icon"><i class="bi bi-trophy"></i></span><div><h3>Participation</h3><p>Contribute to alliance activities and objectives.</p></div></div></div></div>
+                </div>
+                <div class="section-heading"><h2>Leadership &amp; roles</h2><span>Update names and responsibilities</span></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4"><div class="content-card"><span class="pill pill-blue">R5</span><h3 class="item-title">Alliance Leader</h3><p class="item-copy">Alliance direction, diplomacy, and final decisions.</p></div></div>
+                    <div class="col-12 col-md-4"><div class="content-card"><span class="pill">R4</span><h3 class="item-title">Officers / Admins</h3><p class="item-copy">Operations, member coordination, event management, and enforcement.</p></div></div>
+                    <div class="col-12 col-md-4"><div class="content-card"><span class="pill">Members</span><h3 class="item-title">Alliance Members</h3><p class="item-copy">Participation, communication, and support for alliance objectives.</p></div></div>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS -->
+            <section class="page-view" id="page-announcements">
+                <div class="eyebrow">Communication center</div>
+                <h1 class="page-title">Announcements</h1>
+                <p class="page-description">Official notices, operational instructions, reminders, and important alliance updates.</p>
+                <div class="d-flex flex-wrap gap-2 mt-3 mb-3">
+                    <span class="pill pill-yellow">Pinned / Important</span><span class="pill">Operations</span><span class="pill">Member notices</span>
+                </div>
+                <div class="content-card mb-3">
+                    <div class="item-meta"><span class="pill pill-yellow">Sample / Replace</span><span>Publication date</span><span>·</span><span>Posted by Alliance Admin</span></div>
+                    <h3 class="item-title">Official announcement title</h3>
+                    <p class="item-copy">Write the full announcement here. This can contain event instructions, kingdom war assignments, shield reminders, rally coordination, maintenance notices, or alliance-wide decisions.</p>
+                </div>
+                <div class="empty-note">Add additional announcements here as the alliance publishes them.</div>
+            </section>
+
+            <!-- LAWS -->
+            <section class="page-view" id="page-laws">
+                <div class="eyebrow">Governance &amp; discipline</div>
+                <h1 class="page-title">Laws &amp; Rules</h1>
+                <p class="page-description">The official reference for alliance conduct, non-aggression agreements, event behavior, and enforcement procedures.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-lg-6"><div class="content-card h-100"><span class="pill pill-blue">01 · Conduct</span><h3 class="item-title">Member Conduct</h3><p class="item-copy">Define respectful communication, member responsibilities, activity expectations, and acceptable behavior toward alliance members and other groups.</p></div></div>
+                    <div class="col-12 col-lg-6"><div class="content-card h-100"><span class="pill pill-blue">02 · Diplomacy</span><h3 class="item-title">NAP &amp; Diplomacy</h3><p class="item-copy">Document current non-aggression agreements, protected groups, restrictions, exceptions, and the process for reporting potential violations.</p></div></div>
+                    <div class="col-12 col-lg-6"><div class="content-card h-100"><span class="pill pill-blue">03 · Events</span><h3 class="item-title">Event Rules</h3><p class="item-copy">Set participation expectations and operational rules for Alliance Duel, Capital Siege, Kingdom Duel, Goldmine Conquest, and other events.</p></div></div>
+                    <div class="col-12 col-lg-6"><div class="content-card h-100"><span class="pill pill-blue">04 · Enforcement</span><h3 class="item-title">Violation &amp; Penalties</h3><p class="item-copy">Specify reporting, evidence review, warnings, acknowledgment requirements, escalation, and disciplinary actions approved by alliance leadership.</p></div></div>
+                </div>
+                <div class="alert mt-3 mb-0" style="background:rgba(233,183,93,.09);border:1px solid rgba(233,183,93,.25);color:#e9c987;"><i class="bi bi-info-circle me-2"></i>These are section templates, not finalized BLOP policies. Insert the rules approved by alliance leadership.</div>
+            </section>
+
+            <!-- EVENTS -->
+            <section class="page-view" id="page-events">
+                <div class="eyebrow">Operations calendar</div>
+                <h1 class="page-title">Events</h1>
+                <p class="page-description">Event overviews, schedules, preparation checklists, participation rules, and battle plans.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-md-6"><div class="content-card h-100"><div class="item-meta"><span class="pill pill-green">Event guide</span><span>Recurring</span></div><h3 class="item-title">Alliance Duel</h3><p class="item-copy">Daily themes, point requirements, preparation strategy, resource planning, and alliance participation standards.</p><span class="small-muted d-inline-block mt-3">See Tools &amp; Calculators for the DA Calculator.</span></div></div>
+                    <div class="col-12 col-md-6"><div class="content-card h-100"><div class="item-meta"><span class="pill">Battle operation</span></div><h3 class="item-title">Capital Siege</h3><p class="item-copy">Roles, rally coordination, defensive assignments, timing, diplomacy, and post-battle procedures.</p></div></div>
+                    <div class="col-12 col-md-6"><div class="content-card h-100"><div class="item-meta"><span class="pill">Kingdom event</span></div><h3 class="item-title">Kingdom Duel</h3><p class="item-copy">Preparation, kingdom objectives, assigned positions, defense plans, and cross-alliance coordination.</p></div></div>
+                    <div class="col-12 col-md-6"><div class="content-card h-100"><div class="item-meta"><span class="pill">Conquest</span></div><h3 class="item-title">Goldmine Conquest</h3><p class="item-copy">Participation benefits, team assignments, territory strategy, and event-specific instructions.</p></div></div>
+                </div>
+            </section>
+
+            <!-- GUIDES -->
+            <section class="page-view" id="page-guides">
+                <div class="eyebrow">Knowledge base</div>
+                <h1 class="page-title">Guides</h1>
+                <p class="page-description">A shared knowledge base for Top Lords mechanics, progression, heroes, combat, and alliance strategy.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-person-badge"></i></span><h3 class="item-title">Heroes &amp; Squads</h3><p class="item-copy">Hero roles, skill priorities, squad synergy, and progression recommendations.</p></div></div>
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-building"></i></span><h3 class="item-title">Castle Development</h3><p class="item-copy">Building priorities, technology, resource management, and growth planning.</p></div></div>
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-crosshair"></i></span><h3 class="item-title">Combat &amp; Warfare</h3><p class="item-copy">Rallies, defense, positioning, coordination, and battlefield decision-making.</p></div></div>
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-box-seam"></i></span><h3 class="item-title">Resources &amp; Items</h3><p class="item-copy">Resource planning, item usage, saving strategies, and event preparation.</p></div></div>
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-diagram-3"></i></span><h3 class="item-title">Alliance Strategy</h3><p class="item-copy">Diplomacy, NAP management, territory planning, and member coordination.</p></div></div>
+                    <div class="col-12 col-md-6 col-xl-4"><div class="content-card h-100"><span class="list-icon mb-3"><i class="bi bi-journal-bookmark"></i></span><h3 class="item-title">Tips &amp; References</h3><p class="item-copy">Useful discoveries, verified mechanics, external references, and community notes.</p></div></div>
+                </div>
+            </section>
+
+            <!-- TOOLS DIRECTORY -->
+            <section class="page-view" id="page-tools">
+                <div class="eyebrow">Alliance utilities</div>
+                <h1 class="page-title">Tools &amp; Calculators</h1>
+                <p class="page-description">A collection of practical tools to help BLOP members prepare, calculate, and coordinate alliance activities.</p>
+
+                <div class="section-heading"><h2>Available tools</h2><span>Choose a tool to open</span></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <button class="tool-card w-100 text-start" type="button" data-go="da-calculator">
+                            <span class="tool-icon"><i class="bi bi-calculator-fill"></i></span>
+                            <span class="tool-card-content">
+                                <strong>DA Calculator</strong>
+                                <small>Alliance Duel daily point calculator, activity breakdown, and target progress.</small>
+                                <span class="tool-open">Open calculator <i class="bi bi-arrow-right"></i></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="tool-card tool-card-disabled">
+                            <span class="tool-icon"><i class="bi bi-hourglass-split"></i></span>
+                            <span class="tool-card-content">
+                                <strong>More tools coming soon</strong>
+                                <small>Additional alliance utilities can be added here as the portal grows.</small>
+                                <span class="tool-open muted">Coming soon</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DA CALCULATOR PAGE -->
+            <section class="page-view" id="page-da-calculator">
+                <div class="eyebrow">Tools / Alliance Duel</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <h1 class="page-title">DA Calculator</h1>
+                        <p class="page-description">Calculate daily Alliance Duel points using the current base-scoring assumptions.</p>
+                    </div>
+                    <button class="btn btn-soft btn-sm" type="button" data-go="tools"><i class="bi bi-arrow-left me-2"></i>Back to Tools</button>
                 </div>
 
-                <div class="summary-item">
-                    <span class="text-muted-custom">
-                        Status
-                    </span>
-
-                    <span id="targetStatus">
-                        Not Reached
-                    </span>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mt-4 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="targetPoints" class="small-muted mb-0 text-nowrap">Daily target</label>
+                        <input type="number" id="targetPoints" class="form-control form-control-sm" value="2300000" min="1" style="width: 170px;">
+                    </div>
+                    <span class="small-muted">Base points only · Sample scoring assumptions</span>
                 </div>
-
-                <div class="d-grid mt-4">
-                    <button class="btn btn-primary"
-                            onclick="copyResult()">
-                        Copy Result
-                    </button>
+                <div class="row g-3">
+                    <div class="col-12 col-xl-8">
+                        <div class="panel">
+                            <div class="calculator-tabs" id="dayTabs">
+                                <button class="active" data-day="1" type="button">Day 1 · Intel Training</button>
+                                <button data-day="2" type="button">Day 2 · Castle Expansion</button>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                <div><h2 class="panel-title" id="dayTitle">Day 1 - Intel Training</h2><p class="small-muted mb-0" id="dayDescription">Enter your activities to calculate points.</p></div>
+                                <button class="btn btn-sm btn-soft" id="resetCalculator" type="button">Reset</button>
+                            </div>
+                            <div class="row g-3" id="activityContainer"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="panel result-panel">
+                            <h2 class="panel-title mb-3">Calculation result</h2>
+                            <div class="small-muted">Total points</div>
+                            <div class="result-number" id="totalPoints">0</div>
+                            <div class="d-flex justify-content-between small-muted mt-3 mb-2"><span>Target progress</span><strong id="progressText">0%</strong></div>
+                            <div class="progress mb-3"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+                            <div class="summary-item"><span class="muted">Target</span><span id="targetDisplay">2,300,000</span></div>
+                            <div class="summary-item"><span class="muted">Remaining</span><span id="remainingPoints">2,300,000</span></div>
+                            <div class="summary-item"><span class="muted">Status</span><span id="targetStatus">Not reached</span></div>
+                            <button class="btn btn-accent w-100 mt-3" id="copyResult" type="button"><i class="bi bi-clipboard me-2"></i>Copy result</button>
+                        </div>
+                    </div>
                 </div>
+                <div class="small-muted mt-3"><i class="bi bi-info-circle me-1"></i>Scoring values are editable in the JavaScript configuration. Verify current in-game event rules before using them as official alliance requirements.</div>
+            </section>
 
-            </div>
-
-            <!-- BREAKDOWN -->
-            <div class="panel">
-
-                <h5 class="section-title">
-                    Points Breakdown
-                </h5>
-
-                <div id="breakdownContainer">
-                    <p class="text-muted-custom mb-0">
-                        No activities entered yet.
-                    </p>
+            <!-- ABOUT -->
+            <section class="page-view" id="page-about">
+                <div class="eyebrow">Project information</div>
+                <h1 class="page-title">About This Portal</h1>
+                <p class="page-description">A central, lightweight information portal concept for BLOP and its Top Lords community.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-lg-7"><div class="panel"><h2 class="panel-title">Purpose</h2><p class="muted small mt-2 mb-0">This portal organizes alliance information in one place: official notices, rules, event references, strategy guides, and utilities. It is designed to be simple to access on desktop and mobile devices.</p><h2 class="panel-title mt-4">Technology</h2><div class="d-flex flex-wrap gap-2 mt-3"><span class="pill">HTML5</span><span class="pill">CSS3</span><span class="pill">JavaScript</span><span class="pill">Bootstrap 5.3</span><span class="pill">GitHub Pages ready</span></div></div></div>
+                    <div class="col-12 col-lg-5"><div class="panel"><h2 class="panel-title">Current limitations</h2><div class="list-row"><span class="list-icon"><i class="bi bi-file-earmark-code"></i></span><div><h3>Static website</h3><p>Content is currently maintained by editing the HTML file.</p></div></div><div class="list-row"><span class="list-icon"><i class="bi bi-database"></i></span><div><h3>No shared database</h3><p>Changes are not submitted or synchronized by members.</p></div></div><div class="list-row"><span class="list-icon"><i class="bi bi-person-lock"></i></span><div><h3>No login system</h3><p>There are no member or administrator accounts yet.</p></div></div></div></div>
                 </div>
+            </section>
 
-            </div>
-
+            <footer class="page-footer">BLOP · Black Operation · Top Lords Alliance Portal</footer>
         </div>
-
-    </div>
-
-    <footer class="footer-note">
-        Alliance Duel Calculator · Base Points Only
-    </footer>
-
+    </main>
 </div>
 
 <script>
-    // ==========================================
-    // ACTIVITY CONFIGURATION
-    // ==========================================
+    // ------------------------------------------
+    // Navigation
+    // ------------------------------------------
+    const pageTitles = {
+        home: "Home",
+        alliance: "Alliance",
+        announcements: "Announcements",
+        laws: "Laws & Rules",
+        events: "Events",
+        guides: "Guides",
+        tools: "Tools & Calculators",
+        "da-calculator": "DA Calculator",
+        about: "About This Portal"
+    };
 
+    function showPage(page) {
+        if (!pageTitles[page]) return;
+
+        document.querySelectorAll(".page-view").forEach(view => view.classList.remove("active"));
+        document.getElementById("page-" + page).classList.add("active");
+
+        document.querySelectorAll(".side-link").forEach(link => {
+            link.classList.toggle("active", link.dataset.page === page);
+        });
+
+        document.getElementById("topbarTitle").textContent = pageTitles[page];
+        if (page === "da-calculator") renderActivities();
+        document.body.classList.remove("sidebar-open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-page]").forEach(link => {
+        link.addEventListener("click", () => showPage(link.dataset.page));
+    });
+    document.querySelectorAll("[data-go]").forEach(button => {
+        button.addEventListener("click", () => showPage(button.dataset.go));
+    });
+
+    document.getElementById("menuToggle").addEventListener("click", () => {
+        document.body.classList.toggle("sidebar-open");
+    });
+    document.getElementById("mobileBackdrop").addEventListener("click", () => {
+        document.body.classList.remove("sidebar-open");
+    });
+
+    // ------------------------------------------
+    // Alliance Duel Calculator (base assumptions)
+    // ------------------------------------------
     const dayConfig = {
-
         1: {
             title: "Day 1 - Intel Training",
             description: "Intel tasks, stamina, gathering and resources.",
-
             activities: [
-                {
-                    id: "intelTask",
-                    name: "Intel Task",
-                    description: "10,000 points / task",
-                    points: 10000,
-                    unit: "tasks"
-                },
-                {
-                    id: "stamina",
-                    name: "Stamina",
-                    description: "150 points / stamina",
-                    points: 150,
-                    unit: "stamina"
-                },
-                {
-                    id: "heroExp",
-                    name: "Hero EXP",
-                    description: "1 point / 250 EXP",
-                    points: 1 / 250,
-                    unit: "EXP"
-                },
-                {
-                    id: "EngineLog",
-                    name: "Engine Log",
-                    description: "2 points / item",
-                    points: 2,
-                    unit: "items"
-                },
-                {
-                    id: "EngineIron",
-                    name: "Engine Iron",
-                    description: "2,000 points / item",
-                    points: 2000,
-                    unit: "items"
-                },
-                {
-                    id: "food",
-                    name: "Gathering Food",
-                    description: "25 points / 100 Food",
-                    points: 25 / 100,
-                    unit: "Food"
-                },
-                {
-                    id: "wood",
-                    name: "Gathering Wood",
-                    description: "25 points / 100 Wood",
-                    points: 25 / 100,
-                    unit: "Wood"
-                },
-                {
-                    id: "coins",
-                    name: "Gathering Coins",
-                    description: "25 points / 60 Coins",
-                    points: 25 / 60,
-                    unit: "Coins"
-                },
-                {
-                    id: "gems",
-                    name: "Eligible Gem Spending",
-                    description: "30 points / Gem",
-                    points: 30,
-                    unit: "Gems"
-                }
+                { id: "intelTask", name: "Intel Task", description: "10,000 points / task", points: 10000, unit: "tasks" },
+                { id: "stamina", name: "Stamina", description: "150 points / stamina", points: 150, unit: "stamina" },
+                { id: "heroExp", name: "Hero EXP", description: "1 point / 250 EXP", points: 1 / 250, unit: "EXP" },
+                { id: "engineLog", name: "Engine Log", description: "2 points / item", points: 2, unit: "items" },
+                { id: "engineIron", name: "Engine Iron", description: "2,000 points / item", points: 2000, unit: "items" },
+                { id: "food", name: "Gathering Food", description: "25 points / 100 Food", points: 25 / 100, unit: "Food" },
+                { id: "wood", name: "Gathering Wood", description: "25 points / 100 Wood", points: 25 / 100, unit: "Wood" },
+                { id: "coins", name: "Gathering Coins", description: "25 points / 60 Coins", points: 25 / 60, unit: "Coins" },
+                { id: "gems", name: "Eligible Gem Spending", description: "30 points / Gem", points: 30, unit: "Gems" }
             ]
         },
-
         2: {
             title: "Day 2 - Castle Expansion",
             description: "Construction, building power and decorations.",
-
             activities: [
-                {
-                    id: "construction",
-                    name: "Construction Speedup",
-                    description: "50 points / minute",
-                    points: 50,
-                    unit: "minutes"
-                },
-                {
-                    id: "buildingPower",
-                    name: "Building Power",
-                    description: "10 points / Power",
-                    points: 10,
-                    unit: "Power"
-                },
-                {
-                    id: "urWagon",
-                    name: "UR Wagon",
-                    description: "100,000 points / wagon",
-                    points: 100000,
-                    unit: "wagons"
-                },
-                {
-                    id: "urBounty",
-                    name: "UR Bounty Task",
-                    description: "75,000 points / task",
-                    points: 75000,
-                    unit: "tasks"
-                },
-                {
-                    id: "decorPiece",
-                    name: "Decor Piece",
-                    description: "1,000 points / piece",
-                    points: 1000,
-                    unit: "pieces"
-                },
-                {
-                    id: "ssrDecoration",
-                    name: "SSR Decoration",
-                    description: "20,000 points / decoration",
-                    points: 20000,
-                    unit: "decorations"
-                },
-                {
-                    id: "urDecoration",
-                    name: "UR Decoration",
-                    description: "100,000 points / decoration",
-                    points: 100000,
-                    unit: "decorations"
-                },
-                {
-                    id: "workerTicket",
-                    name: "Worker Recruitment Ticket",
-                    description: "1,500 points / ticket",
-                    points: 1500,
-                    unit: "tickets"
-                },
-                {
-                    id: "gems",
-                    name: "Eligible Gem Spending",
-                    description: "30 points / Gem",
-                    points: 30,
-                    unit: "Gems"
-                }
+                { id: "construction", name: "Construction Speedup", description: "50 points / minute", points: 50, unit: "minutes" },
+                { id: "buildingPower", name: "Building Power", description: "10 points / Power", points: 10, unit: "Power" },
+                { id: "urWagon", name: "UR Wagon", description: "100,000 points / wagon", points: 100000, unit: "wagons" },
+                { id: "urBounty", name: "UR Bounty Task", description: "75,000 points / task", points: 75000, unit: "tasks" },
+                { id: "decorPiece", name: "Decor Piece", description: "1,000 points / piece", points: 1000, unit: "pieces" },
+                { id: "ssrDecoration", name: "SSR Decoration", description: "20,000 points / decoration", points: 20000, unit: "decorations" },
+                { id: "urDecoration", name: "UR Decoration", description: "100,000 points / decoration", points: 100000, unit: "decorations" },
+                { id: "workerTicket", name: "Worker Recruitment Ticket", description: "1,500 points / ticket", points: 1500, unit: "tickets" },
+                { id: "gems", name: "Eligible Gem Spending", description: "30 points / Gem", points: 30, unit: "Gems" }
             ]
         }
-
     };
-
-
-    // ==========================================
-    // APPLICATION STATE
-    // ==========================================
 
     let currentDay = 1;
+    const dayInputs = { 1: {}, 2: {} };
 
-    const dayInputs = {
-        1: {},
-        2: {}
-    };
-
-
-    // ==========================================
-    // FORMAT NUMBER
-    // ==========================================
-
-    function formatNumber(value) {
-        return Math.floor(value).toLocaleString("en-US");
-    }
-
-
-    // ==========================================
-    // RENDER ACTIVITIES
-    // ==========================================
+    const formatNumber = value => Math.floor(value).toLocaleString("en-US");
 
     function renderActivities() {
-
         const config = dayConfig[currentDay];
+        document.getElementById("dayTitle").textContent = config.title;
+        document.getElementById("dayDescription").textContent = config.description;
 
-        document.getElementById("dayTitle").textContent =
-            config.title;
-
-        document.getElementById("dayDescription").textContent =
-            config.description;
-
-        const container =
-            document.getElementById("activityContainer");
-
+        const container = document.getElementById("activityContainer");
         container.innerHTML = "";
 
         config.activities.forEach(activity => {
-
-            const value =
-                dayInputs[currentDay][activity.id] ?? "";
-
             const col = document.createElement("div");
-
             col.className = "col-12 col-md-6";
-
-            col.innerHTML = `
-                <div class="activity-card">
-
-                    <div class="activity-name">
-                        ${activity.name}
-                    </div>
-
-                    <div class="activity-score">
-                        ${activity.description}
-                    </div>
-
-                    <input
-                        type="number"
-                        class="form-control activity-input"
-                        min="0"
-                        step="any"
-                        placeholder="Enter ${activity.unit}"
-                        value="${value}"
-                        data-id="${activity.id}"
-                    >
-
-                </div>
-            `;
-
-            container.appendChild(col);
-
-        });
-
-        document.querySelectorAll(".activity-input")
-            .forEach(input => {
-
-                input.addEventListener("input", function () {
-
-                    const id = this.dataset.id;
-
-                    dayInputs[currentDay][id] =
-                        Math.max(0, Number(this.value) || 0);
-
-                    calculate();
-
-                });
-
+            const card = document.createElement("div");
+            card.className = "activity-card";
+            const name = document.createElement("div");
+            name.className = "activity-name";
+            name.textContent = activity.name;
+            const description = document.createElement("div");
+            description.className = "activity-score";
+            description.textContent = activity.description;
+            const input = document.createElement("input");
+            input.type = "number";
+            input.min = "0";
+            input.step = "any";
+            input.className = "form-control";
+            input.placeholder = "Enter " + activity.unit;
+            input.value = dayInputs[currentDay][activity.id] ?? "";
+            input.addEventListener("input", () => {
+                dayInputs[currentDay][activity.id] = Math.max(0, Number(input.value) || 0);
+                calculate();
             });
-
+            card.append(name, description, input);
+            col.appendChild(card);
+            container.appendChild(col);
+        });
         calculate();
     }
 
-
-    // ==========================================
-    // CALCULATE POINTS
-    // ==========================================
-
     function calculate() {
-
         const config = dayConfig[currentDay];
-
         let total = 0;
 
-        const breakdown = [];
-
         config.activities.forEach(activity => {
-
-            const quantity =
-                Number(dayInputs[currentDay][activity.id]) || 0;
-
-            const points =
-                quantity * activity.points;
-
-            total += points;
-
-            if (quantity > 0) {
-
-                breakdown.push({
-                    name: activity.name,
-                    points: points
-                });
-
-            }
-
+            const quantity = Number(dayInputs[currentDay][activity.id]) || 0;
+            total += quantity * activity.points;
         });
 
-        const target =
-            Math.max(
-                1,
-                Number(document.getElementById("targetPoints").value) || 1
-            );
-
+        const target = Math.max(1, Number(document.getElementById("targetPoints").value) || 1);
         const remaining = Math.max(0, target - total);
+        const progress = Math.min(100, total / target * 100);
 
-        const progress = Math.min(100, (total / target) * 100);
+        document.getElementById("totalPoints").textContent = formatNumber(total);
+        document.getElementById("targetDisplay").textContent = formatNumber(target);
+        document.getElementById("remainingPoints").textContent = formatNumber(remaining);
+        document.getElementById("progressText").textContent = progress.toFixed(1) + "%";
+        document.getElementById("progressBar").style.width = progress + "%";
 
-        // Total
-        document.getElementById("totalPoints").textContent =
-            formatNumber(total);
-
-        // Target
-        document.getElementById("targetDisplay").textContent =
-            formatNumber(target);
-
-        // Remaining
-        document.getElementById("remainingPoints").textContent =
-            formatNumber(remaining);
-
-        // Progress
-        document.getElementById("progressText").textContent =
-            progress.toFixed(1) + "%";
-
-        document.getElementById("progressBar").style.width =
-            progress + "%";
-
-        // Status
-        const status =
-            document.getElementById("targetStatus");
-
-        if (total >= target) {
-
-            status.textContent = "Target Reached";
-            status.style.color = "var(--success)";
-
-        } else {
-
-            status.textContent = "Not Reached";
-            status.style.color = "var(--muted)";
-
-        }
-
-        // Breakdown
-        const breakdownContainer =
-            document.getElementById("breakdownContainer");
-
-        if (breakdown.length === 0) {
-
-            breakdownContainer.innerHTML = `
-                <p class="text-muted-custom mb-0">
-                    No activities entered yet.
-                </p>
-            `;
-
-        } else {
-
-            breakdownContainer.innerHTML = "";
-
-            breakdown.forEach(item => {
-
-                const row = document.createElement("div");
-
-                row.className = "summary-item";
-
-                const name = document.createElement("span");
-                name.className = "text-muted-custom";
-                name.textContent = item.name;
-
-                const points = document.createElement("span");
-                points.textContent = formatNumber(item.points);
-
-                row.appendChild(name);
-                row.appendChild(points);
-
-                breakdownContainer.appendChild(row);
-
-            });
-
-        }
+        const status = document.getElementById("targetStatus");
+        status.textContent = total >= target ? "Target reached" : "Not reached";
+        status.style.color = total >= target ? "var(--success)" : "var(--muted)";
 
     }
 
-
-    // ==========================================
-    // SWITCH DAY
-    // ==========================================
-
-    document.querySelectorAll("#dayTabs button")
-        .forEach(button => {
-
-            button.addEventListener("click", function () {
-
-                currentDay = Number(this.dataset.day);
-
-                document.querySelectorAll("#dayTabs button")
-                    .forEach(tab => {
-                        tab.classList.remove("active");
-                    });
-
-                this.classList.add("active");
-
-                renderActivities();
-
-            });
-
+    document.querySelectorAll("#dayTabs button").forEach(button => {
+        button.addEventListener("click", () => {
+            currentDay = Number(button.dataset.day);
+            document.querySelectorAll("#dayTabs button").forEach(tab => tab.classList.remove("active"));
+            button.classList.add("active");
+            renderActivities();
         });
+    });
 
+    document.getElementById("targetPoints").addEventListener("input", calculate);
 
-    // ==========================================
-    // RESET
-    // ==========================================
-
-    function resetCalculator() {
-
-        const config = dayConfig[currentDay];
-
-        if (!confirm("Reset all activities for this day?")) {
-            return;
-        }
-
+    document.getElementById("resetCalculator").addEventListener("click", () => {
+        if (!window.confirm("Reset all activities for this day?")) return;
         dayInputs[currentDay] = {};
-
         renderActivities();
+    });
 
-    }
-
-
-    // ==========================================
-    // COPY RESULT
-    // ==========================================
-
-    async function copyResult() {
-
+    document.getElementById("copyResult").addEventListener("click", async () => {
         const config = dayConfig[currentDay];
-
         let total = 0;
-
-        let lines = [];
+        const lines = [];
 
         config.activities.forEach(activity => {
-
-            const quantity =
-                Number(dayInputs[currentDay][activity.id]) || 0;
-
-            const points =
-                quantity * activity.points;
-
+            const quantity = Number(dayInputs[currentDay][activity.id]) || 0;
+            const points = quantity * activity.points;
             total += points;
-
-            if (quantity > 0) {
-
-                lines.push(
-                    `${activity.name}: ${formatNumber(points)} points`
-                );
-
-            }
-
+            if (quantity > 0) lines.push(`${activity.name}: ${formatNumber(points)} points`);
         });
 
-        const target =
-            Number(document.getElementById("targetPoints").value) || 0;
-
-        const remaining = Math.max(0, target - total);
-
+        const target = Math.max(1, Number(document.getElementById("targetPoints").value) || 1);
         const output = [
-            "ALLIANCE DUEL CALCULATOR",
+            "BLOP ALLIANCE DUEL CALCULATOR",
             config.title,
             "",
             ...lines,
             "",
             `Total: ${formatNumber(total)}`,
             `Target: ${formatNumber(target)}`,
-            `Remaining: ${formatNumber(remaining)}`,
+            `Remaining: ${formatNumber(Math.max(0, target - total))}`,
             `Progress: ${Math.min(100, total / target * 100).toFixed(1)}%`
         ].join("\n");
 
         try {
-
             await navigator.clipboard.writeText(output);
-
-            alert("Result copied successfully!");
-
+            alert("Result copied successfully.");
         } catch (error) {
-
             const textarea = document.createElement("textarea");
-
             textarea.value = output;
-
             document.body.appendChild(textarea);
-
             textarea.select();
-
             document.execCommand("copy");
-
             textarea.remove();
-
-            alert("Result copied!");
-
+            alert("Result copied.");
         }
-
-    }
-
-
-    // ==========================================
-    // INITIALIZE
-    // ==========================================
+    });
 
     renderActivities();
-
 </script>
-
 </body>
 </html>
