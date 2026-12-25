@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Alliance Duel Calculator</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #10141d;
+            --surface: #191f2b;
+            --surface-light: #222b3a;
+            --border: #303b4d;
+            --text: #e8edf5;
+            --muted: #98a6ba;
+            --accent: #5c9dff;
+            --success: #35c98b;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 1200px;
+        }
+
+        .app-header {
+            padding: 28px 0 20px;
+        }
+
+        .app-title {
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .text-muted-custom {
+            color: var(--muted) !important;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid var(--border);
+            gap: 8px;
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-radius: 9px 9px 0 0;
+            font-weight: 600;
+            padding: 12px 22px;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: white;
+            background: var(--surface);
+            border-color: var(--border) var(--border) var(--surface);
+        }
+
+        .form-control {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: white;
+            min-height: 42px;
+        }
+
+        .form-control:focus {
+            background: var(--surface-light);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 .2rem rgba(92,157,255,.15);
+        }
+
+        .form-control::placeholder {
+            color: #75849a;
+        }
+
+        .form-control::-webkit-inner-spin-button,
+        .form-control::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+
+        .activity-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            height: 100%;
+            transition: border-color .2s;
+        }
+
+        .activity-card:focus-within {
+            border-color: var(--accent);
+        }
+
+        .activity-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .activity-score {
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .result-number {
+            font-size: clamp(1.7rem, 4vw, 2.4rem);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .progress {
+            height: 12px;
+            background: var(--surface-light);
+            border-radius: 20px;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            transition: width .3s ease;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: .9rem;
+        }
+
+        .summary-item:last-child {
+            border-bottom: 0;
+        }
+
+        .summary-item span:last-child {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--surface-light);
+            border-color: var(--border);
+            color: white;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            font-size: .8rem;
+            text-align: center;
+            padding: 24px 0;
+        }
+
+        @media (max-width: 575.98px) {
+            .app-header {
+                padding-top: 20px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .nav-tabs .nav-link {
+                padding: 10px 14px;
+                font-size: .9rem;
+            }
+
+            .activity-card {
+                padding: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid main-container px-3 px-lg-4">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="d-flex flex-column flex-sm-row
+                    justify-content-between align-items-sm-center gap-2">
+
+            <div>
+                <h2 class="app-title mb-1">
+                    Alliance Duel Calculator
+                </h2>
+                <p class="text-muted-custom mb-0">
+                    Calculate your daily Alliance Duel points.
+                </p>
+            </div>
+
+            <div class="text-sm-end">
+                <span class="badge text-bg-primary px-3 py-2">
+                    BLOP Alliance
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- DAY NAVIGATION -->
+    <ul class="nav nav-tabs mb-4" id="dayTabs">
+
+        <li class="nav-item">
+            <button class="nav-link active"
+                    data-day="1"
+                    type="button">
+                Day 1 - Intel Training
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-day="2"
+                    type="button">
+                Day 2 - Castle Expansion
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-12 col-lg-8">
+
+            <div class="panel mb-4">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                    <div>
+                        <h5 class="section-title mb-1"
+                            id="dayTitle">
+                            Day 1 - Intel Training
+                        </h5>
+
+                        <small class="text-muted-custom"
+                               id="dayDescription">
+                            Enter your activities to calculate points.
+                        </small>
+                    </div>
+
+                    <button class="btn btn-sm btn-outline-secondary"
+                            onclick="resetCalculator()">
+                        Reset
+                    </button>
+
+                </div>
+
+                <!-- ACTIVITY INPUTS -->
+                <div class="row g-3" id="activityContainer">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-12 col-lg-4">
+
+            <!-- TARGET -->
+            <div class="panel mb-4">
+
+                <h5 class="section-title">
+                    Daily Target
+                </h5>
+
+                <label class="form-label text-muted-custom">
+                    Target Points
+                </label>
+
+                <input type="number"
+                       id="targetPoints"
+                       class="form-control"
+                       value="2300000"
+                       min="1"
+                       oninput="calculate()">
+
+            </div>
+
+            <!-- RESULT -->
+            <div class="panel mb-4">
+
+                <h5 class="section-title">
+                    Calculation Result
+                </h5>
+
+                <div class="mb-3">
+                    <div class="result-label">
+                        Total Points
+                    </div>
+
+                    <div class="result-number"
+                         id="totalPoints">
+                        0
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between
+                                mb-2 gap-2">
+
+                        <span class="result-label">
+                            Target Progress
+                        </span>
+
+                        <strong id="progressText">
+                            0%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar"
+                             id="progressBar"
+                             role="progressbar"
+                             style="width: 0%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <span class="text-muted-custom">
+                        Target
+                    </span>
+
+                    <span id="targetDisplay">
+                        2,300,000
+                    </span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="text-muted-custom">
+                        Remaining
+                    </span>
+
+                    <span id="remainingPoints">
+                        2,300,000
+                    </span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="text-muted-custom">
+                        Status
+                    </span>
+
+                    <span id="targetStatus">
+                        Not Reached
+                    </span>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button class="btn btn-primary"
+                            onclick="copyResult()">
+                        Copy Result
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- BREAKDOWN -->
+            <div class="panel">
+
+                <h5 class="section-title">
+                    Points Breakdown
+                </h5>
+
+                <div id="breakdownContainer">
+                    <p class="text-muted-custom mb-0">
+                        No activities entered yet.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer class="footer-note">
+        Alliance Duel Calculator · Base Points Only
+    </footer>
+
+</div>
+
+<script>
+    // ==========================================
+    // ACTIVITY CONFIGURATION
+    // ==========================================
+
+    const dayConfig = {
+
+        1: {
+            title: "Day 1 - Intel Training",
+            description: "Intel tasks, stamina, gathering and resources.",
+
+            activities: [
+                {
+                    id: "intelTask",
+                    name: "Intel Task",
+                    description: "10,000 points / task",
+                    points: 10000,
+                    unit: "tasks"
+                },
+                {
+                    id: "stamina",
+                    name: "Stamina",
+                    description: "150 points / stamina",
+                    points: 150,
+                    unit: "stamina"
+                },
+                {
+                    id: "heroExp",
+                    name: "Hero EXP",
+                    description: "1 point / 250 EXP",
+                    points: 1 / 250,
+                    unit: "EXP"
+                },
+                {
+                    id: "EngineLog",
+                    name: "Engine Log",
+                    description: "2 points / item",
+                    points: 2,
+                    unit: "items"
+                },
+                {
+                    id: "EngineIron",
+                    name: "Engine Iron",
+                    description: "2,000 points / item",
+                    points: 2000,
+                    unit: "items"
+                },
+                {
+                    id: "food",
+                    name: "Gathering Food",
+                    description: "25 points / 100 Food",
+                    points: 25 / 100,
+                    unit: "Food"
+                },
+                {
+                    id: "wood",
+                    name: "Gathering Wood",
+                    description: "25 points / 100 Wood",
+                    points: 25 / 100,
+                    unit: "Wood"
+                },
+                {
+                    id: "coins",
+                    name: "Gathering Coins",
+                    description: "25 points / 60 Coins",
+                    points: 25 / 60,
+                    unit: "Coins"
+                },
+                {
+                    id: "gems",
+                    name: "Eligible Gem Spending",
+                    description: "30 points / Gem",
+                    points: 30,
+                    unit: "Gems"
+                }
+            ]
+        },
+
+        2: {
+            title: "Day 2 - Castle Expansion",
+            description: "Construction, building power and decorations.",
+
+            activities: [
+                {
+                    id: "construction",
+                    name: "Construction Speedup",
+                    description: "50 points / minute",
+                    points: 50,
+                    unit: "minutes"
+                },
+                {
+                    id: "buildingPower",
+                    name: "Building Power",
+                    description: "10 points / Power",
+                    points: 10,
+                    unit: "Power"
+                },
+                {
+                    id: "urWagon",
+                    name: "UR Wagon",
+                    description: "100,000 points / wagon",
+                    points: 100000,
+                    unit: "wagons"
+                },
+                {
+                    id: "urBounty",
+                    name: "UR Bounty Task",
+                    description: "75,000 points / task",
+                    points: 75000,
+                    unit: "tasks"
+                },
+                {
+                    id: "decorPiece",
+                    name: "Decor Piece",
+                    description: "1,000 points / piece",
+                    points: 1000,
+                    unit: "pieces"
+                },
+                {
+                    id: "ssrDecoration",
+                    name: "SSR Decoration",
+                    description: "20,000 points / decoration",
+                    points: 20000,
+                    unit: "decorations"
+                },
+                {
+                    id: "urDecoration",
+                    name: "UR Decoration",
+                    description: "100,000 points / decoration",
+                    points: 100000,
+                    unit: "decorations"
+                },
+                {
+                    id: "workerTicket",
+                    name: "Worker Recruitment Ticket",
+                    description: "1,500 points / ticket",
+                    points: 1500,
+                    unit: "tickets"
+                },
+                {
+                    id: "gems",
+                    name: "Eligible Gem Spending",
+                    description: "30 points / Gem",
+                    points: 30,
+                    unit: "Gems"
+                }
+            ]
+        }
+
+    };
+
+
+    // ==========================================
+    // APPLICATION STATE
+    // ==========================================
+
+    let currentDay = 1;
+
+    const dayInputs = {
+        1: {},
+        2: {}
+    };
+
+
+    // ==========================================
+    // FORMAT NUMBER
+    // ==========================================
+
+    function formatNumber(value) {
+        return Math.floor(value).toLocaleString("en-US");
+    }
+
+
+    // ==========================================
+    // RENDER ACTIVITIES
+    // ==========================================
+
+    function renderActivities() {
+
+        const config = dayConfig[currentDay];
+
+        document.getElementById("dayTitle").textContent =
+            config.title;
+
+        document.getElementById("dayDescription").textContent =
+            config.description;
+
+        const container =
+            document.getElementById("activityContainer");
+
+        container.innerHTML = "";
+
+        config.activities.forEach(activity => {
+
+            const value =
+                dayInputs[currentDay][activity.id] ?? "";
+
+            const col = document.createElement("div");
+
+            col.className = "col-12 col-md-6";
+
+            col.innerHTML = `
+                <div class="activity-card">
+
+                    <div class="activity-name">
+                        ${activity.name}
+                    </div>
+
+                    <div class="activity-score">
+                        ${activity.description}
+                    </div>
+
+                    <input
+                        type="number"
+                        class="form-control activity-input"
+                        min="0"
+                        step="any"
+                        placeholder="Enter ${activity.unit}"
+                        value="${value}"
+                        data-id="${activity.id}"
+                    >
+
+                </div>
+            `;
+
+            container.appendChild(col);
+
+        });
+
+        document.querySelectorAll(".activity-input")
+            .forEach(input => {
+
+                input.addEventListener("input", function () {
+
+                    const id = this.dataset.id;
+
+                    dayInputs[currentDay][id] =
+                        Math.max(0, Number(this.value) || 0);
+
+                    calculate();
+
+                });
+
+            });
+
+        calculate();
+    }
+
+
+    // ==========================================
+    // CALCULATE POINTS
+    // ==========================================
+
+    function calculate() {
+
+        const config = dayConfig[currentDay];
+
+        let total = 0;
+
+        const breakdown = [];
+
+        config.activities.forEach(activity => {
+
+            const quantity =
+                Number(dayInputs[currentDay][activity.id]) || 0;
+
+            const points =
+                quantity * activity.points;
+
+            total += points;
+
+            if (quantity > 0) {
+
+                breakdown.push({
+                    name: activity.name,
+                    points: points
+                });
+
+            }
+
+        });
+
+        const target =
+            Math.max(
+                1,
+                Number(document.getElementById("targetPoints").value) || 1
+            );
+
+        const remaining = Math.max(0, target - total);
+
+        const progress = Math.min(100, (total / target) * 100);
+
+        // Total
+        document.getElementById("totalPoints").textContent =
+            formatNumber(total);
+
+        // Target
+        document.getElementById("targetDisplay").textContent =
+            formatNumber(target);
+
+        // Remaining
+        document.getElementById("remainingPoints").textContent =
+            formatNumber(remaining);
+
+        // Progress
+        document.getElementById("progressText").textContent =
+            progress.toFixed(1) + "%";
+
+        document.getElementById("progressBar").style.width =
+            progress + "%";
+
+        // Status
+        const status =
+            document.getElementById("targetStatus");
+
+        if (total >= target) {
+
+            status.textContent = "Target Reached";
+            status.style.color = "var(--success)";
+
+        } else {
+
+            status.textContent = "Not Reached";
+            status.style.color = "var(--muted)";
+
+        }
+
+        // Breakdown
+        const breakdownContainer =
+            document.getElementById("breakdownContainer");
+
+        if (breakdown.length === 0) {
+
+            breakdownContainer.innerHTML = `
+                <p class="text-muted-custom mb-0">
+                    No activities entered yet.
+                </p>
+            `;
+
+        } else {
+
+            breakdownContainer.innerHTML = "";
+
+            breakdown.forEach(item => {
+
+                const row = document.createElement("div");
+
+                row.className = "summary-item";
+
+                const name = document.createElement("span");
+                name.className = "text-muted-custom";
+                name.textContent = item.name;
+
+                const points = document.createElement("span");
+                points.textContent = formatNumber(item.points);
+
+                row.appendChild(name);
+                row.appendChild(points);
+
+                breakdownContainer.appendChild(row);
+
+            });
+
+        }
+
+    }
+
+
+    // ==========================================
+    // SWITCH DAY
+    // ==========================================
+
+    document.querySelectorAll("#dayTabs button")
+        .forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                currentDay = Number(this.dataset.day);
+
+                document.querySelectorAll("#dayTabs button")
+                    .forEach(tab => {
+                        tab.classList.remove("active");
+                    });
+
+                this.classList.add("active");
+
+                renderActivities();
+
+            });
+
+        });
+
+
+    // ==========================================
+    // RESET
+    // ==========================================
+
+    function resetCalculator() {
+
+        const config = dayConfig[currentDay];
+
+        if (!confirm("Reset all activities for this day?")) {
+            return;
+        }
+
+        dayInputs[currentDay] = {};
+
+        renderActivities();
+
+    }
+
+
+    // ==========================================
+    // COPY RESULT
+    // ==========================================
+
+    async function copyResult() {
+
+        const config = dayConfig[currentDay];
+
+        let total = 0;
+
+        let lines = [];
+
+        config.activities.forEach(activity => {
+
+            const quantity =
+                Number(dayInputs[currentDay][activity.id]) || 0;
+
+            const points =
+                quantity * activity.points;
+
+            total += points;
+
+            if (quantity > 0) {
+
+                lines.push(
+                    `${activity.name}: ${formatNumber(points)} points`
+                );
+
+            }
+
+        });
+
+        const target =
+            Number(document.getElementById("targetPoints").value) || 0;
+
+        const remaining = Math.max(0, target - total);
+
+        const output = [
+            "ALLIANCE DUEL CALCULATOR",
+            config.title,
+            "",
+            ...lines,
+            "",
+            `Total: ${formatNumber(total)}`,
+            `Target: ${formatNumber(target)}`,
+            `Remaining: ${formatNumber(remaining)}`,
+            `Progress: ${Math.min(100, total / target * 100).toFixed(1)}%`
+        ].join("\n");
+
+        try {
+
+            await navigator.clipboard.writeText(output);
+
+            alert("Result copied successfully!");
+
+        } catch (error) {
+
+            const textarea = document.createElement("textarea");
+
+            textarea.value = output;
+
+            document.body.appendChild(textarea);
+
+            textarea.select();
+
+            document.execCommand("copy");
+
+            textarea.remove();
+
+            alert("Result copied!");
+
+        }
+
+    }
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    renderActivities();
+
+</script>
+
+</body>
+</html>
